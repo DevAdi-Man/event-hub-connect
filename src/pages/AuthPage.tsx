@@ -51,29 +51,17 @@ const AuthPage = () => {
     setIsLoading(true);
 
     try {
-      // Validate email
-      emailSchema.parse(signInEmail);
-      passwordSchema.parse(signInPassword);
-
       const { error } = await supabase.auth.signInWithPassword({
-        email: signInEmail,
+        email: signInEmail.trim(),
         password: signInPassword,
       });
 
       if (error) {
-        if (error.message.includes("Invalid login credentials")) {
-          toast({
-            variant: "destructive",
-            title: "Invalid credentials",
-            description: "The email or password you entered is incorrect.",
-          });
-        } else {
-          toast({
-            variant: "destructive",
-            title: "Error signing in",
-            description: error.message,
-          });
-        }
+        toast({
+          variant: "destructive",
+          title: "Error signing in",
+          description: error.message,
+        });
       } else {
         toast({
           title: "Welcome back!",
@@ -81,13 +69,11 @@ const AuthPage = () => {
         });
       }
     } catch (error) {
-      if (error instanceof z.ZodError) {
-        toast({
-          variant: "destructive",
-          title: "Validation error",
-          description: error.errors[0].message,
-        });
-      }
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "An unexpected error occurred",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -137,8 +123,13 @@ const AuthPage = () => {
       } else {
         toast({
           title: "Account created!",
-          description: "Welcome to CampusEvents. You're now signed in.",
+          description: "Please check your email to confirm your account before signing in.",
         });
+        // Clear form
+        setSignUpName("");
+        setSignUpEmail("");
+        setSignUpPassword("");
+        setSignUpConfirm("");
       }
     } catch (error) {
       if (error instanceof z.ZodError) {

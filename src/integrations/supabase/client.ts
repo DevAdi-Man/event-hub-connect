@@ -13,5 +13,11 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
     storage: localStorage,
     persistSession: true,
     autoRefreshToken: true,
+    detectSessionInUrl: true,
   }
+});
+
+// Clear invalid session on initialization
+supabase.auth.getSession().catch(() => {
+  localStorage.removeItem('sb-cozhzabrgffsghkxtlks-auth-token');
 });
